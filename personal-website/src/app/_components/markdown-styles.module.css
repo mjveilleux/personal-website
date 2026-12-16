@@ -45,6 +45,16 @@
   border: 0;
 }
 
+/* Dropdowns */
+.markdown details {
+  @apply my-6;
+}
+
+.markdown summary {
+  @apply cursor-pointer font-semibold;
+  color: var(--pine);
+}
+
 /* Inline code */
 .markdown :not(pre) > code {
   @apply px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700;
@@ -76,6 +86,18 @@
   @apply bg-neutral-100 dark:bg-neutral-800 transition-colors;
 }
 
+/* Keep small tables inside the page on phones */
+@media (max-width: 480px) {
+  .markdown table {
+    @apply text-base;
+  }
+
+  .markdown th,
+  .markdown td {
+    @apply px-2;
+  }
+}
+
 /* Right-align numeric columns by default (all but the first) */
 .markdown th:not(:first-child),
 .markdown td:not(:first-child) {
@@ -89,4 +111,14 @@
 
 .markdown [data-footnotes] li {
   @apply my-2;
+}
+
+/* The return arrows show up as emoji on iPhones */
+.markdown [data-footnote-backref] {
+  display: none;
+}
+
+/* Links */
+.markdown a:not([data-footnote-ref]) {
+  @apply underline underline-offset-4;
 }
