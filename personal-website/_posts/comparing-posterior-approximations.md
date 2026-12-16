@@ -6,7 +6,10 @@ tags: [stan, bayes, nuts, pathfinder, variational-inference]
 
 A full NUTS run is the standard way to fit a Bayesian model in Stan, but it can be slow. I compared it with four faster options on 57 models from posteriordb[^1].
 
-I want approximations for two reasons. The first is finding the right spec: I want to iterate on larger models, so a fit only has to be good enough to tell me which spec to keep. The second is the truest inference: once I have the spec, I want to get as close to the real posterior as I can. Those are different jobs, and they may need different methods.
+I want approximations for two things:
+
+1. **Finding the right spec.** I want to iterate on larger models, so a fit only has to be good enough to tell me which spec to keep.
+2. **The truest inference.** Once I have the spec, I want to get as close to the real posterior as I can.
 
 ## Results
 
