@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   title: "Mason Veilleux | Data engineer, economist, writer",
   description:
     "A cozy corner of the internet for data engineer and economist Mason Veilleux — exploring analytics systems, macroeconomics, and thoughtful research.",
-  metadataBase: new URL("https://masonveilleux.com"),
+  metadataBase: new URL("https://mveilleux.com"),
   openGraph: {
     title: "Mason Veilleux",
     description:
