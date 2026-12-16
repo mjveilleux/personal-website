@@ -68,5 +68,6 @@ class BenchmarkRow:
     narrowest_spread_ratio: float | None = None
     widest_spread_ratio: float | None = None
     divergences: float | None = None
+    largest_r_hat: float | None = None               # NUTS only: do the chains agree?
     pareto_k: float | None = None
     error: str | None = None

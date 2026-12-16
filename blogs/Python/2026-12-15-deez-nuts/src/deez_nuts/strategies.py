@@ -13,6 +13,7 @@ from typing import Any, Protocol
 import numpy as np
 
 from deez_nuts.contracts import FitResult, ParameterDraws
+from deez_nuts.convergence import split_r_hat
 from deez_nuts.importance import pareto_smooth
 
 
@@ -58,8 +59,12 @@ class NutsStrategy:
             parallel_chains=1, refresh=0, show_messages=False,
         )  # fmt: skip
         seconds = time.perf_counter() - started
-        divergences = float(np.sum(stan_fit.divergences))
-        return FitResult(extract_draws(stan_fit, parameter_names), seconds, {"divergences": divergences})
+        draws = extract_draws(stan_fit, parameter_names)
+        diagnostics = {
+            "divergences": float(np.sum(stan_fit.divergences)),
+            "largest_r_hat": max(split_r_hat(values.reshape(self.chains, -1)) for values in draws.values()),
+        }
+        return FitResult(draws, seconds, diagnostics)
 
 
 @dataclass(frozen=True)

@@ -10,6 +10,7 @@ dependencies = ["stanli==0.36.0", "numpy>=2", "scipy>=1.14", "matplotlib>=3.9"]
 deez-nuts = "deez_nuts.benchmark:main"
 deez-nuts-report = "deez_nuts.report:main"
 deez-nuts-examples = "deez_nuts.examples:main"
+deez-nuts-warmup = "deez_nuts.warmup_check:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]

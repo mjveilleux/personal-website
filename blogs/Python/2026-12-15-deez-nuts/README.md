@@ -21,6 +21,7 @@ With [uv](https://docs.astral.sh/uv/):
     uv run deez-nuts            # fetches posteriordb, then fits; resumes if stopped
     uv run deez-nuts-examples   # the eight schools and radon figures
     uv run deez-nuts-report     # tables and summary figures from results/fits.csv
+    uv run deez-nuts-warmup     # is it the warm-up?
     uv run pytest
 
 `uv run deez-nuts --only eight_schools --seeds 2 --results /tmp/check.csv` is a quick check.
@@ -34,10 +35,10 @@ be, and each fitting method is a strategy with the same `fit` method.
 | --- | --- |
 | `contracts.py` | The dataclasses every step takes in and gives out |
 | `strategies.py` | The five strategies, and `STRATEGIES`, the one list of them |
-| `grading.py`, `importance.py` | Pure functions: arrays in, arrays out |
+| `grading.py`, `importance.py`, `convergence.py` | Pure functions: arrays in, arrays out |
 | `posteriordb.py` | All downloading and file reading |
 | `benchmark.py` | Plans the fits, runs each in its own process, writes the rows |
-| `report.py`, `examples.py` | Tables and figures |
+| `report.py`, `examples.py`, `warmup_check.py` | Tables, figures and the warm-up follow-up |
 
 To add a method, write a frozen dataclass with `label`, `settings` and `fit`, and
 add it to `STRATEGIES`.
@@ -59,3 +60,10 @@ Set before the benchmark was run:
 - **Time:** the sampling call only. Chains run one after another on one core.
 
 posteriordb's models and data are downloaded, not copied here.
+
+## Added after the first full run
+
+R-hat was added once the results showed how often short runs go wrong. The NUTS
+fits were rerun with the same seeds, and every other column came out identical.
+The 1.1 cutoff is the old rule of thumb, not tuned here. `warmup_check.py` came
+afterwards too.

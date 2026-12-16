@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from deez_nuts.benchmark import plan_tasks
+from deez_nuts.convergence import split_r_hat
 from deez_nuts.contracts import FitTask, GradingPolicy
 from deez_nuts.grading import grade_parameters, is_badly_off, sample_reference
 from deez_nuts.importance import pareto_smooth
@@ -49,6 +50,13 @@ def test_pareto_smoothing_recovers_a_shifted_mean():
 def test_pareto_k_flags_a_proposal_that_is_too_narrow():
     proposal = np.random.default_rng(0).normal(0, 0.3, 4000)    # target is N(0, 1)
     assert pareto_smooth(-(proposal**2) / 2 + proposal**2 / (2 * 0.3**2)).pareto_k > 0.7
+
+
+def test_r_hat_sees_chains_that_disagree_or_drift():
+    agreeing = np.random.default_rng(0).normal(size=(2, 1000))
+    assert split_r_hat(agreeing) < 1.01
+    assert split_r_hat(agreeing + np.array([[0], [2]])) > 1.2
+    assert split_r_hat(agreeing + np.linspace(0, 4, 1000)) > 1.2
 
 
 def test_extract_draws_reads_stan_indices():

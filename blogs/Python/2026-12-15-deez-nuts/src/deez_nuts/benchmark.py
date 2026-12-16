@@ -22,13 +22,15 @@ RESULTS = PROJECT / "results" / "fits.csv"
 TIME_LIMIT_SECONDS = 600
 
 
-def plan_tasks(posterior_names: Sequence[str], seed_count: int, finished: set[FitTask]) -> list[FitTask]:
+def plan_tasks(
+    posterior_names: Sequence[str], seed_count: int, finished: set[FitTask], strategy_names: Sequence[str] = tuple(STRATEGIES)
+) -> list[FitTask]:
     """Every posterior x strategy x seed that is not done yet, one full seed at a time."""
     every_task = (
         FitTask(posterior_name, strategy_name, seed)
         for seed in range(1, seed_count + 1)
         for posterior_name in posterior_names
-        for strategy_name in STRATEGIES
+        for strategy_name in strategy_names
     )
     return [task for task in every_task if task not in finished]
 
@@ -97,6 +99,7 @@ def run_all(tasks: Sequence[FitTask], database: Path, policy: GradingPolicy, wor
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--only", default="", help="keep posteriors whose name contains this")
+    parser.add_argument("--strategies", nargs="+", default=list(STRATEGIES), choices=list(STRATEGIES))
     parser.add_argument("--seeds", type=int, default=10)
     parser.add_argument("--workers", type=int, default=os.cpu_count(), help="fits at once, one core each")
     parser.add_argument("--results", type=Path, default=RESULTS)
@@ -104,7 +107,7 @@ def main() -> None:
 
     database = posteriordb.fetch(PROJECT / "posteriordb")
     posterior_names = [n for n in posteriordb.list_posteriors_with_reference(database) if arguments.only in n]
-    tasks = plan_tasks(posterior_names, arguments.seeds, read_finished(arguments.results))
+    tasks = plan_tasks(posterior_names, arguments.seeds, read_finished(arguments.results), arguments.strategies)
     print(f"{len(posterior_names)} posteriors, {len(tasks)} fits to run", flush=True)
 
     arguments.results.parent.mkdir(parents=True, exist_ok=True)
