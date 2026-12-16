@@ -16,11 +16,31 @@ Everything runs the same Stan program on the same data, through
 
 ## Run it
 
-    pip install -r requirements.txt
-    python bench.py     # fetches posteriordb, then fits; resumes if stopped
-    python report.py    # tables and figures from results/fits.csv
+With [uv](https://docs.astral.sh/uv/):
 
-`python bench.py --only eight_schools --seeds 2` is a quick check.
+    uv run deez-nuts            # fetches posteriordb, then fits; resumes if stopped
+    uv run deez-nuts-examples   # the eight schools and radon figures
+    uv run deez-nuts-report     # tables and summary figures from results/fits.csv
+    uv run pytest
+
+`uv run deez-nuts --only eight_schools --seeds 2 --results /tmp/check.csv` is a quick check.
+
+## How the code is laid out
+
+Frozen dataclasses go between steps, the steps are pure functions where they can
+be, and each fitting method is a strategy with the same `fit` method.
+
+| File | What it holds |
+| --- | --- |
+| `contracts.py` | The dataclasses every step takes in and gives out |
+| `strategies.py` | The five strategies, and `STRATEGIES`, the one list of them |
+| `grading.py`, `importance.py` | Pure functions: arrays in, arrays out |
+| `posteriordb.py` | All downloading and file reading |
+| `benchmark.py` | Plans the fits, runs each in its own process, writes the rows |
+| `report.py`, `examples.py` | Tables and figures |
+
+To add a method, write a frozen dataclass with `label`, `settings` and `fit`, and
+add it to `STRATEGIES`.
 
 ## How a fit is graded
 

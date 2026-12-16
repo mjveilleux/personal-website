@@ -1,0 +1,19 @@
+[project]
+name = "deez-nuts"
+version = "0.1.0"
+description = "How short can a NUTS run be? Five ways to fit a Stan model, graded on posteriordb."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["stanli==0.36.0", "numpy>=2", "scipy>=1.14", "matplotlib>=3.9"]
+
+[project.scripts]
+deez-nuts = "deez_nuts.benchmark:main"
+deez-nuts-report = "deez_nuts.report:main"
+deez-nuts-examples = "deez_nuts.examples:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
