@@ -20,12 +20,15 @@ With [uv](https://docs.astral.sh/uv/):
 
     uv run benchmark            # fetches posteriordb, then fits; resumes if stopped
     uv run make-figures   # the eight schools and radon figures
-    uv run make-report     # tables and summary figures from results/fits.csv
+    uv run make-report     # after benchmark: tables and summary figures from results/fits.csv
     uv run check-warmup     # is it the warm-up?
     uv run check-reference recipe   # is the yardstick fair?
     uv run pytest
 
 `uv run benchmark --only eight_schools --seeds 2 --results /tmp/check.csv` is a quick check.
+
+The raw fits are not in the repo. `benchmark` writes them to `results/fits.csv`;
+`results/tables.md` has the summary.
 
 ## How the code is laid out
 
@@ -76,7 +79,7 @@ warm-up iterations, every 10th draw kept, 10,000 draws in all. Most models used
 Stan's default adapt_delta of 0.8; a few used more. Full NUTS here is Stan's
 defaults: 4 chains, 1,000 + 1,000, adapt_delta 0.8, tree depth 10, diagonal metric.
 
-`reference_check.py` tests two things, in `results/reference_check.csv`:
+`reference_check.py` tests two things:
 
 - **posteriordb's own recipe, run through stanli.** On the 41 models quick enough
   to try, the typical error is 0.017. Two sets of 10,000 perfect draws from a

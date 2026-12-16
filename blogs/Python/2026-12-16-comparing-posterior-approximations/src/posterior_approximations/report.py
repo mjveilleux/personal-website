@@ -12,7 +12,7 @@ from posterior_approximations.benchmark import PROJECT, RESULTS
 from posterior_approximations.contracts import ParameterDraws
 from posterior_approximations.grading import grade_parameters, sample_reference
 from posterior_approximations.strategies import STRATEGIES
-from posterior_approximations.style import INK, LINE, MUTED, PINE, RUST, SAND, format_seconds, plt
+from posterior_approximations.style import INK, LINE, PINE, RUST, SAND, format_seconds, plt
 
 
 @dataclass(frozen=True)
@@ -91,39 +91,39 @@ def trouble_table(summaries: Sequence[StrategyOnPosterior]) -> str:
     return "\n".join(lines)
 
 
-def draw_error_figure(summaries: Sequence[StrategyOnPosterior], perfect_100: float, output: Path) -> None:
-    """One dot per model, one row per method."""
-    figure, axis = plt.subplots(figsize=(9, 6.6))
-    figure.subplots_adjust(left=0.205, right=0.97, top=0.80, bottom=0.12)
-    off_scale, rng = 6.0, np.random.default_rng(0)
+def draw_error_figure(summaries: Sequence[StrategyOnPosterior], output: Path) -> None:
+    """One dot per model, one row per method. Sized for a phone, like the example figures."""
+    figure = plt.figure(figsize=(5.2, 5.3))
+    axis = figure.add_axes([0.015, 0.105, 0.97, 0.80])
+    largest_shown, beyond = 100.0, 190.0             # a few errors run to the billions; they share the 100+ column
+    rng = np.random.default_rng(0)
     for row, (strategy_name, strategy) in enumerate(STRATEGIES.items()):
         mine = [s for s in summaries if s.strategy_name == strategy_name]
-        errors = np.minimum([s.typical_error for s in mine], off_scale)
+        typical = np.array([s.typical_error for s in mine])
+        shown = np.where(typical > largest_shown, beyond, typical)
         is_mostly_bad = np.array([s.badly_off_seeds > s.seeds / 2 for s in mine])
-        height = row + rng.uniform(-0.24, 0.24, len(mine))
-        for chosen, color in ((~is_mostly_bad, PINE), (is_mostly_bad, RUST)):
-            axis.scatter(errors[chosen], height[chosen], s=46, color=color, alpha=0.75, linewidths=0.8, edgecolors=SAND, marker="o" if color == PINE else "D")
-        middle = np.median([s.typical_error for s in mine])
-        axis.plot([middle] * 2, [row - 0.36, row + 0.36], color=INK, linewidth=2.5)
-        axis.text(middle, row - 0.40, f"{middle:.2f}", ha="center", va="bottom", fontsize=12, fontweight="bold")
-    axis.axvline(perfect_100, color=MUTED, linewidth=1.2, linestyle=(0, (4, 3)), zorder=0)
-    axis.text(perfect_100 * 1.05, 4.62, "100 perfect draws", fontsize=11, color=MUTED, va="center")
-    axis.set(xscale="log", xlim=(0.012, 8), ylim=(4.78, -0.62), xlabel="Error: distance from the reference posterior, in standard deviations (log scale)")
-    axis.set_xticks([0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, off_scale], ["0.02", "0.05", "0.1", "0.2", "0.5", "1", "2", "6+"])
-    axis.set_yticks(range(len(STRATEGIES)), [s.label for s in STRATEGIES.values()], fontsize=14)
+        height = row + rng.uniform(-0.17, 0.17, len(mine))
+        axis.axhline(row + 0.27, color=LINE, linewidth=0.7, zorder=0)
+        for chosen, color, marker in ((~is_mostly_bad, PINE, "o"), (is_mostly_bad, RUST, "D")):
+            axis.scatter(shown[chosen], height[chosen], s=26 if marker == "o" else 21, color=color, marker=marker, alpha=0.8, linewidths=0.6, edgecolors=SAND, zorder=2)
+        axis.plot([np.median(typical)] * 2, [row - 0.25, row + 0.25], color=INK, linewidth=2.4, zorder=3)
+        axis.text(0, row - 0.37, strategy.label, fontsize=12.5, fontweight=600, transform=axis.get_yaxis_transform(), va="center")
+        axis.text(1, row - 0.37, f"median {np.median(typical):.2f}", fontsize=11, transform=axis.get_yaxis_transform(), ha="right", va="center")
+    axis.set(xscale="log", xlim=(0.017, 260), ylim=(len(STRATEGIES) - 0.68, -0.55), yticks=[])
+    axis.set_xticks([0.02, 0.1, 1, 10, beyond], ["0.02", "0.1", "1", "10", "100+"])
     axis.minorticks_off()
-    axis.tick_params(length=0)
-    axis.grid(axis="x", color=LINE, linewidth=0.6, alpha=0.6)
-    axis.set_axisbelow(True)
+    axis.tick_params(labelsize=9.5, length=2.5, color=LINE)
+    axis.set_xlabel("Error, in posterior standard deviations (log scale)", fontsize=10.5)
     for side in ("top", "right", "left"):
         axis.spines[side].set_visible(False)
     axis.spines["bottom"].set_color(LINE)
-    count = len({s.posterior_name for s in summaries})
-    figure.text(0.03, 0.945, f"How far off is each method, across {count} models?", fontsize=18, fontweight="bold")
-    figure.text(0.03, 0.900, "One dot per posteriordb model: median of 10 seeds. Black line: the middle model.", fontsize=12, color=MUTED)
-    axis.scatter([0.044], [0.866], s=46, color=RUST, marker="D", transform=figure.transFigure, clip_on=False)
-    figure.text(0.06, 0.857, "Badly off in most seeds: a mean over 1 sd away, a spread off by 2x, or no answer", fontsize=12)
-    figure.savefig(output, dpi=160)
+    for x, color, marker, label in ((0.03, PINE, "o", "One model"), (0.31, RUST, "D", "Bad in most seeds")):
+        axis.scatter([x], [0.969], s=30, color=color, marker=marker, transform=figure.transFigure, clip_on=False)
+        figure.text(x + 0.025, 0.969, label, fontsize=11, va="center")
+    figure.add_artist(plt.Line2D([0.825, 0.825], [0.957, 0.981], color=INK, linewidth=2.4))
+    figure.text(0.85, 0.969, "Median", fontsize=11, va="center")
+    figure.savefig(output, dpi=260, transparent=True)
+    plt.close(figure)
 
 
 def main() -> None:
@@ -150,7 +150,7 @@ def main() -> None:
         "Typical seconds, full NUTS: median " + format_seconds(float(np.median([s.typical_seconds for s in summaries if s.strategy_name == "full"]))),
     ])  # fmt: skip
     (PROJECT / "results" / "tables.md").write_text(tables + "\n")
-    draw_error_figure(summaries, perfect[100], PROJECT / "results" / "errors.png")
+    draw_error_figure(summaries, PROJECT / "results" / "errors.png")
     print(tables)
 
 

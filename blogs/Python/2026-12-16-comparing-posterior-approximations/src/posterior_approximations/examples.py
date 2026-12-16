@@ -35,19 +35,21 @@ class Example:
 
 EIGHT_SCHOOLS = Example(
     "Eight schools",
-    (Panel("mu", "Average effect", -8, 17, (0, 10)), Panel("tau", "School spread", 0, 16, (0, 5, 10, 15), True), Panel("theta[1]", "School A effect", -14, 28, (0, 20))),
+    (Panel("mu", "Average effect", -10, 20, (0, 10, 20)), Panel("tau", "School spread", 0, 30, (0, 10, 20, 30), True), Panel("theta[1]", "School A effect", -20, 40, (0, 20, 40))),
     "eight-schools.png",
 )  # fmt: skip
 RADON = Example(
     "Radon",
-    (Panel("sd_a", "County spread", 0, 0.34, (0, 0.1, 0.2, 0.3), True), Panel("sd_b", "Floor spread", 0, 0.85, (0, 0.4, 0.8), True), Panel("sigma", "Noise", 0.65, 0.81, (0.7, 0.8))),
+    (Panel("sd_a", "County spread", 0, 0.4, (0, 0.2, 0.4), True), Panel("sd_b", "Floor spread", 0, 0.9, (0, 0.3, 0.6, 0.9), True), Panel("sigma", "Noise", 0.64, 0.82, (0.65, 0.7, 0.75, 0.8))),
     "radon.png",
 )  # fmt: skip
 
 
 def estimate_density(draws: np.ndarray, grid: np.ndarray, panel: Panel) -> np.ndarray:
-    density = gaussian_kde(draws)
-    return density(grid) + density(-grid) if panel.is_positive else density(grid)
+    """A smoothed histogram, scaled so its peak is 1. Heights are not comparable; place and width are."""
+    smoothed = gaussian_kde(draws)
+    density = smoothed(grid) + smoothed(-grid) if panel.is_positive else smoothed(grid)
+    return density / density.max()
 
 
 def fit_repeatedly(model: Any, parameter_names: list[str]) -> dict[str, tuple[FitResult, float]]:
@@ -61,34 +63,34 @@ def fit_repeatedly(model: Any, parameter_names: list[str]) -> dict[str, tuple[Fi
 
 def draw_example(example: Example, fits: dict[str, tuple[FitResult, float]], output: Path) -> None:
     """Sized for a phone: text stays readable when the figure is 340 pixels wide."""
-    figure = plt.figure(figsize=(5.2, 6.7))
+    panel_width, column_step, row_step = 0.275, 0.345, 0.228
+    figure = plt.figure(figsize=(5.2, 6.9))
     full_result, full_seconds = fits["full"]
-    figure.patches.append(plt.Rectangle((0.01, 0.969), 0.045, 0.018, transform=figure.transFigure, color=CLAY))
-    figure.text(0.07, 0.969, f"Full NUTS, {format_seconds(full_seconds)}", fontsize=11.5)
-    figure.add_artist(plt.Line2D([0.55, 0.60], [0.978, 0.978], color=PINE, lw=2.4))
-    figure.text(0.615, 0.969, "Faster method", fontsize=11.5)
+    figure.patches.append(plt.Rectangle((0.015, 0.966), 0.045, 0.018, transform=figure.transFigure, color=CLAY))
+    figure.text(0.075, 0.966, f"Full NUTS, {format_seconds(full_seconds)}", fontsize=11.5)
+    figure.add_artist(plt.Line2D([0.70, 0.75], [0.975, 0.975], color=PINE, lw=2.4))
+    figure.text(0.985, 0.966, "Faster method", fontsize=11.5, ha="right")
     cheaper = [name for name in STRATEGIES if name != "full"]
     for column, panel in enumerate(example.panels):
-        left, grid = 0.015 + column * 0.335, np.linspace(panel.low, panel.high, 600)
+        left, grid = 0.0175 + column * column_step, np.linspace(panel.low, panel.high, 3000)
+        edge = 0.015 * (panel.high - panel.low)      # room for the full width of a line at the edge
         full_density = estimate_density(full_result.draws[panel.parameter_name], grid, panel)
-        tallest = 2.2 * full_density.max()
-        figure.text(left + 0.155, 0.915, panel.title, ha="center", fontsize=11, color=MUTED)
+        figure.text(left + panel_width / 2, 0.912, panel.title, ha="center", fontsize=11, color=MUTED)
         for row, strategy_name in enumerate(cheaper):
             result, seconds = fits[strategy_name]
-            bottom = 0.735 - row * 0.232
-            axis = figure.add_axes([left, bottom, 0.31, 0.115])
-            density = estimate_density(result.draws[panel.parameter_name], grid, panel)
+            bottom = 0.728 - row * row_step
+            axis = figure.add_axes([left, bottom, panel_width, 0.118])
             axis.fill_between(grid, full_density, color=CLAY, lw=0)
-            axis.plot(grid, np.minimum(density, tallest * 1.2), color=PINE, lw=1.9)
-            axis.set(xlim=(panel.low, panel.high), ylim=(0, min(max(full_density.max(), density.max()) * 1.1, tallest)), yticks=[])
+            axis.plot(grid, estimate_density(result.draws[panel.parameter_name], grid, panel), color=PINE, lw=1.8, solid_joinstyle="round")
+            axis.set(xlim=(panel.low - edge, panel.high + edge), ylim=(0, 1.06), yticks=[])
             axis.set_xticks(panel.ticks, [f"{tick:g}" for tick in panel.ticks])
-            axis.tick_params(labelsize=9.5, length=2.5, color=LINE)
+            axis.tick_params(labelsize=9, length=2.5, color=LINE)
             for side in ("top", "left", "right"):
                 axis.spines[side].set_visible(False)
             axis.spines["bottom"].set_color(LINE)
             if column == 0:
-                figure.text(0.01, bottom + 0.128, STRATEGIES[strategy_name].label, fontsize=12.5, fontweight=600)
-                figure.text(0.99, bottom + 0.128, format_seconds(seconds), fontsize=11.5, ha="right")
+                figure.text(0.015, bottom + 0.132, STRATEGIES[strategy_name].label, fontsize=12.5, fontweight=600)
+                figure.text(0.985, bottom + 0.132, format_seconds(seconds), fontsize=11.5, ha="right")
     figure.savefig(output, dpi=260, transparent=True)
     plt.close(figure)
 

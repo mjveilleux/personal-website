@@ -2,13 +2,13 @@
 title: "Comparing Posterior Approximations"
 date: 2026-12-16
 tags: [stan, bayes, nuts, pathfinder, variational-inference]
-excerpt: How close do faster methods get to a full NUTS run?
-summary: How close do faster methods get to a full NUTS run?
 ---
 
 A full NUTS run is the standard way to fit a Bayesian model in Stan, but it can be slow. I compared it with four faster options on 57 models from posteriordb[^1], a public set of Stan models that comes with trusted reference draws.
 
 ## Results
+
+![Error of each method on each of the 57 models](/assets/blog/approximation-errors.png)
 
 | Method | Error | Speed | Bad |
 | --- | --- | --- | --- |
@@ -40,7 +40,7 @@ The reference draws come from Stan's NUTS too, just run much longer: 10 chains, 
 
 ## Eight Schools
 
-The classic small hierarchical model[^5], with 10 parameters.
+The classic small hierarchical model[^5], with 10 parameters. Each curve is a single run, scaled to the same height.
 
 ![Eight schools: each faster method drawn over Full NUTS](/assets/blog/eight-schools.png)
 
@@ -50,7 +50,8 @@ Radon in 919 Minnesota homes across 85 counties[^6], with 176 parameters. This m
 
 ![Radon: each faster method drawn over Full NUTS](/assets/blog/radon.png)
 
-Each curve is a single run. The radon model in Stan:
+<details>
+<summary>Show the Stan code</summary>
 
 ```stan
 data {
@@ -94,7 +95,9 @@ model {
 }
 ```
 
-The code and all 2,850 fits are [on GitHub](https://github.com/mjveilleux/personal-website/tree/main/blogs/Python/2026-12-16-comparing-posterior-approximations).
+</details>
+
+The code is in the repo [here](https://github.com/mjveilleux/personal-website/tree/main/blogs/Python/2026-12-16-comparing-posterior-approximations).
 
 [^1]: Magnusson et al. (2025). [posteriordb: Testing, Benchmarking and Developing Bayesian Inference Algorithms](https://proceedings.mlr.press/v258/magnusson25a.html). AISTATS.
 [^2]: Hoffman and Gelman (2014). [The No-U-Turn Sampler](https://jmlr.org/papers/v15/hoffman14a.html). JMLR 15.
