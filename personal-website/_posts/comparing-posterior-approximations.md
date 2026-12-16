@@ -4,7 +4,9 @@ date: 2026-12-16
 tags: [stan, bayes, nuts, pathfinder, variational-inference]
 ---
 
-A full NUTS run is the standard way to fit a Bayesian model in Stan, but it can be slow. I compared it with four faster options on 57 models from posteriordb[^1], a public set of Stan models that comes with trusted reference draws.
+A full NUTS run is the standard way to fit a Bayesian model in Stan, but it can be slow. I compared it with four faster options on 57 models from posteriordb[^1].
+
+I want approximations for two reasons. The first is finding the right spec: I want to iterate on larger models, so a fit only has to be good enough to tell me which spec to keep. The second is the truest inference: once I have the spec, I want to get as close to the real posterior as I can. Those are different jobs, and they may need different methods.
 
 ## Results
 
@@ -22,7 +24,7 @@ A full NUTS run is the standard way to fit a Bayesian model in Stan, but it can 
 - **Pathfinder** did best of the fast ones on these mostly small models, but struggles with the hierarchical ones below.
 - **Variational** is fast and usually wrong.
 
-**Error** is the distance from the reference draws, in posterior standard deviations. Nobody scores 0, because two sets of random draws never match exactly. Official Stan with the same settings as Full NUTS also scores 0.03.
+**Error** is the distance from posteriordb's reference draws, in posterior standard deviations. Nobody scores 0, because two sets of random draws never match exactly. Official Stan with the same settings as Full NUTS also scores 0.03.
 
 **Bad** is the share of fits where a parameter's mean is more than 1 standard deviation away, its spread is off by more than 2x, or the method gave no answer.
 
