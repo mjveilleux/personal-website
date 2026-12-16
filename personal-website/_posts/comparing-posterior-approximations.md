@@ -99,6 +99,12 @@ model {
 
 </details>
 
+## Takeaways
+
+- **We just need little short NUTS.** For finding the right spec, 2 chains of 100 + 100 is usually enough, and it held up on the hierarchical models.
+- **Check R-hat.** If it's over 1.1, run it longer.
+- **Use Full NUTS for the final inference.**
+
 The code is in the repo [here](https://github.com/mjveilleux/personal-website/tree/main/blogs/Python/2026-12-16-comparing-posterior-approximations).
 
 [^1]: Magnusson et al. (2025). [posteriordb: Testing, Benchmarking and Developing Bayesian Inference Algorithms](https://proceedings.mlr.press/v258/magnusson25a.html). AISTATS.
