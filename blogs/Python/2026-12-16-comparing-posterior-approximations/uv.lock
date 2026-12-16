@@ -193,7 +193,7 @@ wheels = [
 ]
 
 [[package]]
-name = "deez-nuts"
+name = "posterior-approximations"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

@@ -76,6 +76,18 @@
   @apply bg-neutral-100 dark:bg-neutral-800 transition-colors;
 }
 
+/* Keep small tables inside the page on phones */
+@media (max-width: 480px) {
+  .markdown table {
+    @apply text-base;
+  }
+
+  .markdown th,
+  .markdown td {
+    @apply px-2;
+  }
+}
+
 /* Right-align numeric columns by default (all but the first) */
 .markdown th:not(:first-child),
 .markdown td:not(:first-child) {

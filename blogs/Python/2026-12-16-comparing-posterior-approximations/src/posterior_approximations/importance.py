@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from deez_nuts.contracts import ImportanceWeights
+from posterior_approximations.contracts import ImportanceWeights
 
 
 def fit_pareto_tail(tail_excess: np.ndarray) -> tuple[float, float]:

@@ -1,4 +1,4 @@
-# Deez NUTS: how short can a NUTS run be?
+# Comparing Posterior Approximations
 
 Code for the blog post of the same name. Five ways to fit a Stan model, graded
 against the reference draws in [posteriordb](https://github.com/stan-dev/posteriordb).
@@ -18,13 +18,14 @@ Everything runs the same Stan program on the same data, through
 
 With [uv](https://docs.astral.sh/uv/):
 
-    uv run deez-nuts            # fetches posteriordb, then fits; resumes if stopped
-    uv run deez-nuts-examples   # the eight schools and radon figures
-    uv run deez-nuts-report     # tables and summary figures from results/fits.csv
-    uv run deez-nuts-warmup     # is it the warm-up?
+    uv run benchmark            # fetches posteriordb, then fits; resumes if stopped
+    uv run make-figures   # the eight schools and radon figures
+    uv run make-report     # tables and summary figures from results/fits.csv
+    uv run check-warmup     # is it the warm-up?
+    uv run check-reference recipe   # is the yardstick fair?
     uv run pytest
 
-`uv run deez-nuts --only eight_schools --seeds 2 --results /tmp/check.csv` is a quick check.
+`uv run benchmark --only eight_schools --seeds 2 --results /tmp/check.csv` is a quick check.
 
 ## How the code is laid out
 
@@ -38,7 +39,7 @@ be, and each fitting method is a strategy with the same `fit` method.
 | `grading.py`, `importance.py`, `convergence.py` | Pure functions: arrays in, arrays out |
 | `posteriordb.py` | All downloading and file reading |
 | `benchmark.py` | Plans the fits, runs each in its own process, writes the rows |
-| `report.py`, `examples.py`, `warmup_check.py` | Tables, figures and the warm-up follow-up |
+| `report.py`, `examples.py`, `warmup_check.py`, `reference_check.py` | Tables, figures and follow-up checks |
 
 To add a method, write a frozen dataclass with `label`, `settings` and `fit`, and
 add it to `STRATEGIES`.
@@ -67,3 +68,25 @@ R-hat was added once the results showed how often short runs go wrong. The NUTS
 fits were rerun with the same seeds, and every other column came out identical.
 The 1.1 cutoff is the old rule of thumb, not tuned here. `warmup_check.py` came
 afterwards too.
+
+## Is the yardstick fair?
+
+posteriordb made its reference draws with Stan's NUTS: 10 chains, at least 10,000
+warm-up iterations, every 10th draw kept, 10,000 draws in all. Most models used
+Stan's default adapt_delta of 0.8; a few used more. Full NUTS here is Stan's
+defaults: 4 chains, 1,000 + 1,000, adapt_delta 0.8, tree depth 10, diagonal metric.
+
+`reference_check.py` tests two things, in `results/reference_check.csv`:
+
+- **posteriordb's own recipe, run through stanli.** On the 41 models quick enough
+  to try, the typical error is 0.017. Two sets of 10,000 perfect draws from a
+  normal distribution differ by 0.017 as well.
+- **Official Stan (PyStan 3) at the Full NUTS settings.** On 55 of 57 models, 3
+  seeds each, the typical error is 0.028. stanli scores 0.028 on the same models.
+  `diamonds` and `mcycle_gp` were stopped for time.
+
+Full NUTS never scores 0: 4,000 perfect draws would score about 0.023 against
+10,000 reference draws, and NUTS draws are not quite independent. The one model
+where every version can go wrong is `arma11`, where a chain sometimes gets stuck.
+
+The figures use Work Sans when it is installed.

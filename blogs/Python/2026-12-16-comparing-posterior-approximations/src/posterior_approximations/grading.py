@@ -3,7 +3,7 @@
 import numpy as np
 from scipy.stats import wasserstein_distance
 
-from deez_nuts.contracts import GradingPolicy, ParameterDraws, ParameterGrades
+from posterior_approximations.contracts import GradingPolicy, ParameterDraws, ParameterGrades
 
 
 def grade_parameters(draws: ParameterDraws, reference: ParameterDraws) -> ParameterGrades:

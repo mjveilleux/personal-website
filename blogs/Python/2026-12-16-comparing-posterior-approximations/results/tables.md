@@ -8,7 +8,7 @@
 | Pathfinder | 0.06 | 13x | 11.4% (65 of 570) | 9 of 57 |
 | Variational | 0.82 | 15x | 82.3% (469 of 570) | 52 of 57 |
 
-Error of perfect independent draws: 100 draws 0.122, 200 draws 0.088, 4,000 draws 0.016
+Error of perfect independent draws: 100 draws 0.122, 200 draws 0.088
 
 Does the method know it failed? Fits that gave an answer:
 
@@ -30,12 +30,12 @@ Seeds badly off, out of 10, with the parameter most often worst:
 | bball_drive_event_0-hmm_drive_0 | 1 [lambda[2]] | 7 [lambda[2]] | 8 [lambda[2]] | 0 | 6 (1 no answer) [lambda[2]] |
 | bball_drive_event_1-hmm_drive_1 | 0 | 0 | 10 [theta2[2]] | 0 | 10 (1 no answer) [phi[2]] |
 | diamonds-diamonds | 0 | 3 [b[22]] | 10 [sigma] | 10 [b[22]] | 10 (2 no answer) [b[22]] |
-| dogs-dogs | 0 | 0 | 0 | 0 | 10 [beta[2]] |
+| dogs-dogs | 0 | 0 | 0 | 0 | 10 [beta[3]] |
 | earnings-earn_height | 0 | 10 [beta[1]] | 10 [beta[2]] | 10 (10 no answer) | 10 (2 no answer) [sigma] |
 | earnings-log10earn_height | 0 | 9 [sigma] | 10 [sigma] | 0 | 10 [sigma] |
 | earnings-logearn_height | 0 | 6 [beta[1]] | 10 [sigma] | 0 | 10 [sigma] |
 | earnings-logearn_height_male | 0 | 6 [beta[1]] | 10 [sigma] | 0 | 10 (3 no answer) [beta[2]] |
-| earnings-logearn_interaction | 0 | 5 [beta[4]] | 10 [sigma] | 0 | 10 (1 no answer) [sigma] |
+| earnings-logearn_interaction | 0 | 5 [beta[2]] | 10 [sigma] | 0 | 10 (1 no answer) [sigma] |
 | earnings-logearn_interaction_z | 0 | 0 | 2 [beta[2]] | 0 | 7 (1 no answer) [sigma] |
 | earnings-logearn_logheight_male | 0 | 0 | 0 | 0 | 10 (1 no answer) [beta[1]] |
 | eight_schools-eight_schools_noncentered | 0 | 0 | 0 | 3 [mu] | 1 [theta[6]] |
@@ -68,7 +68,7 @@ Seeds badly off, out of 10, with the parameter most often worst:
 | nes1996-nes | 0 | 0 | 0 | 0 | 10 (1 no answer) [sigma] |
 | nes2000-nes | 0 | 0 | 0 | 0 | 10 [sigma] |
 | nes_logit_data-nes_logit_model | 0 | 0 | 0 | 0 | 10 [beta[1]] |
-| one_comp_mm_elim_abs-one_comp_mm_elim_abs | 5 [K_m] | 9 [K_m] | 9 [K_m] | 10 [V_m] | 10 [sigma] |
+| one_comp_mm_elim_abs-one_comp_mm_elim_abs | 5 [K_m] | 9 [K_m] | 9 [sigma] | 10 [V_m] | 10 [sigma] |
 | radon_all-radon_pooled | 0 | 0 | 0 | 0 | 10 [sigma_y] |
 | radon_mn-radon_pooled | 0 | 0 | 0 | 0 | 8 [sigma_y] |
 | sblrc-blr | 0 | 8 [sigma] | 10 [sigma] | 0 | 10 (1 no answer) [sigma] |

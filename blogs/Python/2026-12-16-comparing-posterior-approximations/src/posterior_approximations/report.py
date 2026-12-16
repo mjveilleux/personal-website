@@ -7,12 +7,12 @@ from pathlib import Path
 
 import numpy as np
 
-from deez_nuts import posteriordb
-from deez_nuts.benchmark import PROJECT, RESULTS
-from deez_nuts.contracts import ParameterDraws
-from deez_nuts.grading import grade_parameters, sample_reference
-from deez_nuts.strategies import STRATEGIES
-from deez_nuts.style import BLUE, GRAY, INK, LINE, MUTED, RED, format_seconds, plt
+from posterior_approximations import posteriordb
+from posterior_approximations.benchmark import PROJECT, RESULTS
+from posterior_approximations.contracts import ParameterDraws
+from posterior_approximations.grading import grade_parameters, sample_reference
+from posterior_approximations.strategies import STRATEGIES
+from posterior_approximations.style import INK, LINE, MUTED, PINE, RUST, SAND, format_seconds, plt
 
 
 @dataclass(frozen=True)
@@ -101,8 +101,8 @@ def draw_error_figure(summaries: Sequence[StrategyOnPosterior], perfect_100: flo
         errors = np.minimum([s.typical_error for s in mine], off_scale)
         is_mostly_bad = np.array([s.badly_off_seeds > s.seeds / 2 for s in mine])
         height = row + rng.uniform(-0.24, 0.24, len(mine))
-        for chosen, color in ((~is_mostly_bad, BLUE), (is_mostly_bad, RED)):
-            axis.scatter(errors[chosen], height[chosen], s=46, color=color, alpha=0.75, linewidths=0.8, edgecolors="#fcfcfb", marker="o" if color == BLUE else "D")
+        for chosen, color in ((~is_mostly_bad, PINE), (is_mostly_bad, RUST)):
+            axis.scatter(errors[chosen], height[chosen], s=46, color=color, alpha=0.75, linewidths=0.8, edgecolors=SAND, marker="o" if color == PINE else "D")
         middle = np.median([s.typical_error for s in mine])
         axis.plot([middle] * 2, [row - 0.36, row + 0.36], color=INK, linewidth=2.5)
         axis.text(middle, row - 0.40, f"{middle:.2f}", ha="center", va="bottom", fontsize=12, fontweight="bold")
@@ -113,7 +113,7 @@ def draw_error_figure(summaries: Sequence[StrategyOnPosterior], perfect_100: flo
     axis.set_yticks(range(len(STRATEGIES)), [s.label for s in STRATEGIES.values()], fontsize=14)
     axis.minorticks_off()
     axis.tick_params(length=0)
-    axis.grid(axis="x", color=GRAY, linewidth=0.6, alpha=0.6)
+    axis.grid(axis="x", color=LINE, linewidth=0.6, alpha=0.6)
     axis.set_axisbelow(True)
     for side in ("top", "right", "left"):
         axis.spines[side].set_visible(False)
@@ -121,7 +121,7 @@ def draw_error_figure(summaries: Sequence[StrategyOnPosterior], perfect_100: flo
     count = len({s.posterior_name for s in summaries})
     figure.text(0.03, 0.945, f"How far off is each method, across {count} models?", fontsize=18, fontweight="bold")
     figure.text(0.03, 0.900, "One dot per posteriordb model: median of 10 seeds. Black line: the middle model.", fontsize=12, color=MUTED)
-    axis.scatter([0.044], [0.866], s=46, color=RED, marker="D", transform=figure.transFigure, clip_on=False)
+    axis.scatter([0.044], [0.866], s=46, color=RUST, marker="D", transform=figure.transFigure, clip_on=False)
     figure.text(0.06, 0.857, "Badly off in most seeds: a mean over 1 sd away, a spread off by 2x, or no answer", fontsize=12)
     figure.savefig(output, dpi=160)
 
@@ -137,7 +137,7 @@ def main() -> None:
 
     database = posteriordb.fetch(PROJECT / "posteriordb")
     references = [posteriordb.read_reference(database, name) for name in names]
-    perfect = {n: float(np.median([perfect_error(r, n) for r in references])) for n in (100, 200, 4000)}
+    perfect = {n: float(np.median([perfect_error(r, n) for r in references])) for n in (100, 200)}
 
     tables = "\n\n".join([
         f"{len(rows)} fits, {len(names)} models. Error is the average Wasserstein-1 distance over parameters, in reference sds.",
@@ -150,7 +150,7 @@ def main() -> None:
         "Typical seconds, full NUTS: median " + format_seconds(float(np.median([s.typical_seconds for s in summaries if s.strategy_name == "full"]))),
     ])  # fmt: skip
     (PROJECT / "results" / "tables.md").write_text(tables + "\n")
-    draw_error_figure(summaries, perfect[100], PROJECT / "results" / "deez-nuts-errors.png")
+    draw_error_figure(summaries, perfect[100], PROJECT / "results" / "errors.png")
     print(tables)
 
 

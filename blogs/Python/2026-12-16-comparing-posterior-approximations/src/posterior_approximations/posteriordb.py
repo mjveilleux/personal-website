@@ -9,7 +9,7 @@ from typing import Any
 
 import numpy as np
 
-from deez_nuts.contracts import ParameterDraws
+from posterior_approximations.contracts import ParameterDraws
 
 REPOSITORY = "https://github.com/stan-dev/posteriordb"
 COMMIT = "91027f9cdd13b7e76283fec3f2898f59d4b83ec4"
@@ -18,6 +18,7 @@ FOLDERS = (
     "/posterior_database/models/stan/",
     "/posterior_database/data/data/",
     "/posterior_database/reference_posteriors/draws/draws/",
+    "/posterior_database/reference_posteriors/draws/info/",
 )
 
 
@@ -45,6 +46,12 @@ def read_reference(database: Path, posterior_name: str) -> ParameterDraws:
     """10,000 reference draws per parameter, chains joined."""
     chains = read_zipped_json(database / "reference_posteriors" / "draws" / "draws" / f"{posterior_name}.json.zip")
     return {name: np.concatenate([np.asarray(chain[name], dtype=float) for chain in chains]) for name in chains[0]}
+
+
+def read_reference_settings(database: Path, posterior_name: str) -> dict[str, Any]:
+    """The sampler settings posteriordb used for its reference draws."""
+    info = json.loads((database / "reference_posteriors" / "draws" / "info" / f"{posterior_name}.info.json").read_text())
+    return info["inference"]["method_arguments"]
 
 
 def unpack_data(database: Path, data_name: str) -> Path:

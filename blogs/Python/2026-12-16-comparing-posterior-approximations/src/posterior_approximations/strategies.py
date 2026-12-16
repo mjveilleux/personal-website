@@ -12,9 +12,9 @@ from typing import Any, Protocol
 
 import numpy as np
 
-from deez_nuts.contracts import FitResult, ParameterDraws
-from deez_nuts.convergence import split_r_hat
-from deez_nuts.importance import pareto_smooth
+from posterior_approximations.contracts import FitResult, ParameterDraws
+from posterior_approximations.convergence import split_r_hat
+from posterior_approximations.importance import pareto_smooth
 
 
 class FittingStrategy(Protocol):

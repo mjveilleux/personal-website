@@ -1,12 +1,12 @@
 import numpy as np
 import pytest
 
-from deez_nuts.benchmark import plan_tasks
-from deez_nuts.convergence import split_r_hat
-from deez_nuts.contracts import FitTask, GradingPolicy
-from deez_nuts.grading import grade_parameters, is_badly_off, sample_reference
-from deez_nuts.importance import pareto_smooth
-from deez_nuts.strategies import STRATEGIES, extract_draws
+from posterior_approximations.benchmark import plan_tasks
+from posterior_approximations.convergence import split_r_hat
+from posterior_approximations.contracts import FitTask, GradingPolicy
+from posterior_approximations.grading import grade_parameters, is_badly_off, sample_reference
+from posterior_approximations.importance import pareto_smooth
+from posterior_approximations.strategies import STRATEGIES, extract_draws
 
 
 @pytest.fixture

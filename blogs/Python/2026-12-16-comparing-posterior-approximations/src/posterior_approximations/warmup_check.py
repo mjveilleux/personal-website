@@ -4,10 +4,10 @@ import csv
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
-from deez_nuts import benchmark, posteriordb
-from deez_nuts.benchmark import PROJECT, RESULTS, run_isolated
-from deez_nuts.contracts import FitTask, GradingPolicy
-from deez_nuts.strategies import STRATEGIES, NutsStrategy
+from posterior_approximations import benchmark, posteriordb
+from posterior_approximations.benchmark import PROJECT, RESULTS, run_isolated
+from posterior_approximations.contracts import FitTask, GradingPolicy
+from posterior_approximations.strategies import STRATEGIES, NutsStrategy
 
 LONG_WARMUP = NutsStrategy("Short NUTS, long warm-up", chains=2, warmup=1000, draws_per_chain=100)
 TOO_SLOW = {"diamonds-diamonds"}                     # minutes per fit; 3 of its 10 short runs were badly off

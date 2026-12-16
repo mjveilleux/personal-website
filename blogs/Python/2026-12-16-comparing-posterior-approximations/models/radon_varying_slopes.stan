@@ -2,7 +2,8 @@
 data {
   int<lower=0> N;
   int<lower=0> J;
-  array[N] int<lower=1, upper=J> county_idx;
+  array[N] int<lower=1, upper=J>
+    county_idx;
   vector[N] log_uppm;
   vector[N] floor_measure;
   vector[N] log_radon;
@@ -28,6 +29,12 @@ model {
   sigma ~ normal(0, 1);
   za ~ std_normal();
   zb ~ std_normal();
-  log_radon ~ normal(mu + beta[1] * floor_measure + beta[2] * log_uppm
-                     + a[county_idx] + b[county_idx] .* floor_measure, sigma);
+  log_radon ~ normal(
+    mu
+    + beta[1] * floor_measure
+    + beta[2] * log_uppm
+    + a[county_idx]
+    + b[county_idx] .* floor_measure,
+    sigma
+  );
 }

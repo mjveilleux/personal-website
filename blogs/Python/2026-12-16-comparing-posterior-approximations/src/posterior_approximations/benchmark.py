@@ -12,10 +12,10 @@ from pathlib import Path
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
-from deez_nuts import posteriordb
-from deez_nuts.contracts import BenchmarkRow, FitResult, FitTask, GradingPolicy, ParameterGrades
-from deez_nuts.grading import grade_parameters, is_badly_off
-from deez_nuts.strategies import STRATEGIES
+from posterior_approximations import posteriordb
+from posterior_approximations.contracts import BenchmarkRow, FitResult, FitTask, GradingPolicy, ParameterGrades
+from posterior_approximations.grading import grade_parameters, is_badly_off
+from posterior_approximations.strategies import STRATEGIES
 
 PROJECT = Path(__file__).resolve().parents[2]
 RESULTS = PROJECT / "results" / "fits.csv"
